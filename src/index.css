@@ -3,172 +3,86 @@
 @theme {
   --font-display: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Work Sans', ui-sans-serif, system-ui, sans-serif;
-
-  /* Big Shoulders Text, for the stacked wordmark. */
   --font-stacked: 'Big Shoulders Text', 'Work Sans', ui-sans-serif, system-ui, sans-serif;
-
-  /* Borel, the hand-set voice of the hero block's greeting. */
   --font-borel: 'Borel', 'Work Sans', ui-sans-serif, system-ui, sans-serif;
-
-  /*
-   * SF Pro is an Apple system font with no web distribution, so it is referenced
-   * by name and left to the OS. On non-Apple platforms this falls through the
-   * stack to the generic sans below rather than failing silently.
-   */
   --font-studio:
     'SF Pro Display', 'SF Pro Text', -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui,
     sans-serif;
 }
 
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-morph: cubic-bezier(0.32, 0.72, 0, 1);
+  --morph-duration: 620ms;
+}
+
 @layer base {
   html {
     color-scheme: dark;
-
-    /*
-     * The stage engine snaps every gesture to a runway boundary; the browser's
-     * own overscroll answers (Android's pull-to-refresh, the elastic glow)
-     * would fight the glide. Contained at the root, the scroll never leaves
-     * the runway.
-     */
-    overscroll-behavior-y: contain;
-
-    /*
-     * The stage engine's landing gear: every scroll gesture — wheel, trackpad,
-     * touch, keys — ends on a stage boundary in the runway (the targets are
-     * the sticky page and the stage anchors in App.svelte). Mandatory, not
-     * proximity: the position can never rest between stages, so the runway
-     * never shows as blank space and the column always reads a whole stage.
-     * This replaces the JS stepper entirely; Blocks.svelte only reads the
-     * position back off the snap.
-     */
-    scroll-snap-type: y mandatory;
-
-    /*
-     * The scrollbar is hidden: the runway's scroll is the stage input, not a
-     * document to browse, and a thumb on a snapped track says nothing useful.
-     * Both engines, standard and WebKit; scrolling itself is untouched.
-     */
-    scrollbar-width: none;
-  }
-
-  html::-webkit-scrollbar {
-    width: 0;
-    height: 0;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply bg-neutral-950 text-neutral-100 antialiased;
     margin: 0;
-    min-height: 100vh;
-    /* Stacking context so the backdrop layers cannot escape behind the page. */
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
     position: relative;
     isolation: isolate;
   }
 
-  /*
-   * The wash: fixed to the viewport behind every layer, so the colour is
-   * always the same distance from the text no matter which stage is showing.
-   * pointer-events off so it never intercepts a click meant for the page.
-   *
-   * There is deliberately no darkening scrim over it. The reference background
-   * gets its darkness from the blobs themselves — small, dim and tightly
-   * clustered — so the black is already there where the wash is thin. A scrim
-   * was tried and removed twice: at any strength that helps contrast it also
-   * mutes the hues toward grey.
-   */
-  .wash {
-    position: fixed;
-    /*
-     * Anchored off-screen by the component's own padding, rather than stretched
-     * with inset:0. Stretching it to the viewport box forced the padded viewBox
-     * to letterbox inside that box, which moved the blob field down and right
-     * of where it belongs. Offsetting the box itself keeps the viewBox's origin
-     * on the viewport's top-left corner, so the blobs sit exactly where the
-     * viewport fractions put them while their halos fade out past the edge.
-     */
-    top: calc(-1 * var(--wash-pad));
-    left: calc(-1 * var(--wash-pad));
-    z-index: -2;
-    pointer-events: none;
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
 
   /*
-   * Film grain over the whole page, sitting above the text so the texture reads
-   * as an emulsion over the render rather than a background pattern. Blend
-   * mode keeps it from washing out the white glyphs.
-   *
-   * soft-light rather than overlay: overlay pushes midtones toward the extremes,
-   * which on a background this dark lifted the colour wash's value by roughly a
-   * third and washed the chroma out with it. soft-light moves the same grain
-   * far more gently and leaves the wash's hue where it was set.
+   * Pre-rendered ambient color wash on its own static GPU layer.
+   * No live SVG filter graph means partial tile repaints can never produce
+   * horizontal seams through the frosted backdrop-filter blocks above.
+   */
+  .wash {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    pointer-events: none;
+    transform: translateZ(0);
+  }
+
+  /*
+   * Subtle pre-baked monochrome film grain above the page.
+   * Normal alpha compositing over a tiny static PNG avoids Chromium's
+   * mix-blend-mode + backdrop-filter tile-seam artifact.
    */
   body::after {
     content: '';
     position: fixed;
     inset: 0;
-    z-index: 1;
+    z-index: 20;
     pointer-events: none;
-    /*
-     * baseFrequency is the inverse of the particle size: dropping it from 0.8
-     * to 0.35 grows the grain into visible clumps rather than fine speckle.
-     * Fewer octaves drops the fine detail on top, which keeps the clumps from
-     * filling back in with high-frequency noise.
-     */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.35' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.11;
-    mix-blend-mode: soft-light;
+    background-image: var(--grain-page, none);
+    background-repeat: repeat;
+    background-size: 160px 160px;
   }
 
   #app {
-    min-height: 100vh;
-    /* Lift above the grain layer. */
+    height: 100%;
     position: relative;
     z-index: 0;
   }
 
-  /*
-   * Scroll lock for the intro stages, toggled on <html> from App.svelte.
-   * touch-action alongside overflow: iOS Safari's rubber-banding can still
-   * drag an overflow-hidden document under a finger, and touch-action stops
-   * the gesture from becoming a scroll at all.
-   */
-  html.no-scroll {
-    overflow: hidden;
-    touch-action: none;
-  }
-
-  /*
-   * Squircle corners on the homepage blocks, matching their border-radius with
-   * the design's 100% corner smoothing.
-   *
-   * corner-shape carries the smoothing itself, so this is one declaration rather
-   * than a radius plus a hand-tuned approximation. Squircles are a continuous G2
-   * curve; plain border-radius is a quarter-circle.
-   *
-   * Lives here rather than in Blocks.svelte because the property is newer than
-   * the list svelte-check validates component CSS against. Declared in a
-   * component it raises an unknown-property warning that cannot be suppressed
-   * from inside the component. Global CSS is not parsed the same way.
-   *
-   * Wrapped in @supports so browsers without it drop the block cleanly instead
-   * of parsing a declaration they cannot understand. The border-radius is set
-   * on the blocks regardless, so they stay rounded either way.
-   *
-   * The small row is excluded while it is a strip: squircle smoothing applied to
-   * a full pill (radius = half the height) distorts the stadium into a
-   * superellipse blob, and the smoothing is only wanted on the expanded tiles.
-   * `.row--expanded` is set on the row from Blocks.svelte at the final step, and
-   * the component transitions this property so the shape eases in with the
-   * expansion rather than flipping at the step boundary.
-   */
   @supports (corner-shape: squircle) {
-    /*
-     * The 100% corner smoothing rides on the tile state: `.block--tiled` is set
-     * from Blocks.svelte exactly when a stack block's radius is the 40px tile
-     * value — row 1 at every step, rows 2 and 3 whenever they are tall — so
-     * pills stay plain round stadiums and the smoothing eases in with the
-     * radius as a strip morphs into a tile.
-     */
     .block--tiled {
       corner-shape: squircle;
     }
@@ -177,219 +91,13 @@
       corner-shape: squircle;
     }
 
-    /*
-     * The take-to-the-top button carries the same 100% corner smoothing over
-     * its 1.5625rem radius, matching the blocks' family of corners.
-     */
     .to-top {
       corner-shape: squircle;
     }
 
-    /*
-     * corner-shape is not inherited, so the glow's ::after does not pick up its
-     * block's shape on its own. Explicit inheritance keeps the ring -- painted
-     * as a border-area background in Blocks.svelte -- following the same corners
-     * the border draws, including while the expansion interpolates the shape.
-     */
+    .block::before,
     .block::after {
       corner-shape: inherit;
     }
   }
-
-  /*
-   * Below the phone band the small row is a strip of pills at every step;
-   * squircle smoothing applied to a full pill distorts the stadium, so the
-   * smoothing stays off there and the row keeps plain round ends at all
-   * stages. Keyed off the device class, like every other per-band number —
-   * the class is set from the same breakpoint table the heights use, so the
-   * two can never disagree.
-   */
-  .blocks[style*='--device: phone'] .row--expanded .block--small {
-    corner-shape: round;
-  }
 }
-
-/*
- * ── DEBUG: layout x-ray ─────────────────────────────────────────────────────
- *
- * Temporary scaffolding for finetuning. The whole overlay — outlines, name
- * tags and size readouts — is gated behind the `xray` class on #mainapp,
- * which the guides toggle in App.svelte turns on and off; nothing here paints
- * or positions anything while the class is off.
- *
- * Every structural box is outlined and the major ones carry their class name
- * as a tag, colour-coded by region, with the sizes that drive the morphs read
- * out of the CSS variables Blocks.svelte sets inline. The readouts flip to the
- * target value at a step boundary while the box itself transitions, so a tag
- * shows where a morph is headed.
- *
- * Outlines paint outside layout and the tags are absolutely positioned, so
- * neither adds width or height — the geometry under observation is not
- * disturbed, and both ride along with transforms and height morphs since they
- * are painted with the element itself each frame.
- *
- * Unlayered so it wins over everything above. DELETE THIS WHOLE SECTION (and
- * the toggle in App.svelte) when finetuning is done.
- */
-
-/* Faint dashes on every structural element, named or not. */
-#mainapp.xray div,
-#mainapp.xray section,
-#mainapp.xray header,
-#mainapp.xray nav,
-#mainapp.xray footer,
-#mainapp.xray article,
-#mainapp.xray .clone,
-#mainapp.xray .letter,
-#mainapp.xray .letter-mask,
-#mainapp.xray .nmmd,
-#mainapp.xray .studio,
-#mainapp.xray .measure__word,
-#mainapp.xray .measure__letter {
-  outline: 1px dashed rgb(255 255 255 / 0.25);
-  outline-offset: -1px;
-}
-
-/* Named boxes, solid and colour-coded: app yellow, loader/landing rose,
-   navbar violet, blocks cyan, small row green, footer pink. */
-#mainapp.xray,
-#mainapp.xray .page {
-  outline: 1px solid rgb(250 204 21 / 0.9);
-}
-
-#mainapp.xray .loader,
-#mainapp.xray .landing,
-#mainapp.xray .nmmd,
-#mainapp.xray .studio {
-  outline: 1px solid rgb(251 113 133 / 0.9);
-}
-
-#mainapp.xray .nav,
-#mainapp.xray .nav__bar,
-#mainapp.xray .nav__logo {
-  outline: 1px solid rgb(167 139 250 / 0.9);
-}
-
-#mainapp.xray .blocks,
-#mainapp.xray .column,
-#mainapp.xray .stack,
-#mainapp.xray .block {
-  outline: 1px solid rgb(34 211 238 / 0.9);
-}
-
-#mainapp.xray .row,
-#mainapp.xray .block--small {
-  outline: 1px solid rgb(74 222 128 / 0.9);
-}
-
-#mainapp.xray .footer,
-#mainapp.xray .measure {
-  outline: 1px solid rgb(244 114 182 / 0.9);
-}
-
-/*
- * Anchors for the tags. Everything else that carries one already positions
- * itself (.loader, .landing and .to-top are fixed, .measure absolute, .block
- * relative); these are static boxes.
- *
- * .page must NOT be relativised: it is the sticky page, and this rule would
- * out-specify the sticky and scroll the whole page away with the runway —
- * which is exactly how the guides once broke the site. Its chip anchors to
- * #mainapp instead, which is where the page sits while pinned anyway.
- */
-#mainapp.xray .nav,
-#mainapp.xray .nav__bar,
-#mainapp.xray .nav__logo,
-#mainapp.xray .blocks,
-#mainapp.xray .column,
-#mainapp.xray .stack,
-#mainapp.xray .row,
-#mainapp.xray .footer {
-  position: relative;
-}
-
-/* The tag itself: a small name-and-size chip at the box's corner. */
-#mainapp.xray::before,
-#mainapp.xray .page::before,
-#mainapp.xray .loader::before,
-#mainapp.xray .nav::before,
-#mainapp.xray .nav__bar::before,
-#mainapp.xray .nav__logo::before,
-#mainapp.xray .landing::before,
-#mainapp.xray .measure::before,
-#mainapp.xray .blocks::before,
-#mainapp.xray .column::before,
-#mainapp.xray .stack::before,
-#mainapp.xray .row::before,
-#mainapp.xray .footer::before,
-#mainapp.xray .block::before {
-  content: var(--debug-label) var(--debug-size, '');
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 100;
-  padding: 1px 4px;
-  border-radius: 2px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  line-height: 1.4;
-  font-weight: 400;
-  white-space: nowrap;
-  color: rgb(0 0 0 / 0.9);
-  background: rgb(255 255 255 / 0.85);
-  pointer-events: none;
-  /*
-   * The navbar logo paints its glyphs with a transparent text fill; the tag
-   * must not inherit it or it would render invisible.
-   */
-  -webkit-text-fill-color: currentColor;
-}
-
-/*
- * Names as the class they come from, plus the size readout where one applies.
- * The blocks carry one class per element (block--work/studio/contact,
- * block--instagram..block--x) so each is individually addressable; the generic
- * rules come first and the specific ones after, so the later selector wins at
- * equal specificity.
- *
- * --debug-size is set alongside --debug-label so an individually named block
- * can inherit its size readout from the generic rule and only override the
- * name. Boxes without a size set nothing and the chip falls back to the name
- * alone; .nav__bar and .nav__logo pin it to empty so they do not inherit the
- * navbar section's 10vh readout.
- */
-#mainapp { --debug-label: '#mainapp'; }
-.page { --debug-label: '.page'; }
-.loader { --debug-label: '.loader (fixed)'; }
-.nav { --debug-label: '.nav'; --debug-size: ' · 10vh'; }
-.nav__bar { --debug-label: '.nav__bar'; --debug-size: ''; }
-.nav__logo { --debug-label: '.nav__logo'; --debug-size: ''; }
-.landing { --debug-label: '.landing (absolute overlay)'; }
-.measure { --debug-label: '.measure (hidden width reader)'; }
-.blocks { --debug-label: '.blocks'; --debug-size: ' · 85vh · max-w:' var(--max-width); }
-.column { --debug-label: '.column'; --debug-size: ' · gap:' var(--block-gap); }
-.stack { --debug-label: '.stack'; --debug-size: ' · gap:' var(--block-gap) ' · h:' var(--stack-height); }
-.row { --debug-label: '.row'; --debug-size: ' · gap:' var(--small-gap) ' · h:' var(--small-height); }
-.footer { --debug-label: '.footer'; --debug-size: ' · 5vh'; }
-.block { --debug-label: '.block'; --debug-size: ' · h:' var(--height); }
-.block--work { --debug-label: '.block--work'; }
-.block--studio { --debug-label: '.block--studio'; }
-.block--contact { --debug-label: '.block--contact'; }
-.block--small { --debug-label: '.block--small'; --debug-size: ' · h:' var(--small-height) ' · w:' var(--small-width); }
-.block--instagram { --debug-label: '.block--instagram'; }
-.block--dribbble { --debug-label: '.block--dribbble'; }
-.block--email { --debug-label: '.block--email'; }
-.block--behance { --debug-label: '.block--behance'; }
-.block--x { --debug-label: '.block--x'; }
-
-/* Corners staggered so nested tags do not sit on the same spot. */
-#mainapp.xray::before { top: auto; left: auto; bottom: 0; right: 0; }
-#mainapp.xray .page::before { top: auto; bottom: 0; }
-#mainapp.xray .nav__bar::before { left: auto; right: 0; }
-#mainapp.xray .nav__logo::before { top: 100%; }
-#mainapp.xray .landing::before { left: auto; right: 0; }
-#mainapp.xray .measure::before { top: auto; bottom: 0; visibility: visible; }
-#mainapp.xray .column::before { left: auto; right: 0; }
-#mainapp.xray .stack::before { top: auto; bottom: 0; }
-#mainapp.xray .block--small::before { top: auto; bottom: 0; }
-#mainapp.xray .row::before { left: auto; right: 0; }

@@ -203,14 +203,13 @@ export const springEase = (bezier: string, peakAt?: number): string => {
   const { omega, lambda } = solveClock(metrics.launch, metrics.overshoot, peakAt ?? metrics.peakAt);
 
   /*
-   * Sampled every eightieth of the duration, the last point exactly 1 so the
-   * transition lands dead on its target. Values carry four decimals: a fifth
-   * would be under a thousandth of a percent of travel, which no morph on this
-   * site could paint.
+   * Sampled at 140 chords across the curve for sub-frame smoothness on 120Hz
+   * displays, with the last point exact at 1.
    */
+  const SAMPLES = 140;
   const points: string[] = ['0 0%'];
-  for (let i = 1; i < 80; i++) {
-    const t = i / 80;
+  for (let i = 1; i < SAMPLES; i++) {
+    const t = i / SAMPLES;
     const y = 1 + (response(t, omega, lambda, metrics.launch) - 1) * windowAt(t);
     points.push(`${y.toFixed(4)} ${(t * 100).toFixed(2)}%`);
   }
