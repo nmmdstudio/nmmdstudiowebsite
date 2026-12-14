@@ -136,6 +136,7 @@
     height: 100svh;
     height: 100dvh;
     overflow: hidden;
+    touch-action: none;
   }
 
   .page {

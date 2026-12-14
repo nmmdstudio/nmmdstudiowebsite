@@ -8,9 +8,9 @@
     onlogo,
   }: { revealed?: boolean; last?: boolean; onlogo?: () => void } = $props();
 
-  const LETTER_DURATION = 0.55;
+  const LETTER_DURATION = 0.62;
   const LETTER_STAGGER = 0.055;
-  const LETTER_EASE = springEase('cubic-bezier(0.22, 1.72, 0.36, 1)', 0.34);
+  const LETTER_EASE = springEase('cubic-bezier(0.18, 2.05, 0.32, 1)', 0.28);
 
   let track = $state<Record<number, number>>({});
   let measureHost: HTMLElement | undefined = $state();
@@ -203,6 +203,17 @@
 
   .measure__letter {
     display: inline-block;
+  }
+
+  @media (max-height: 500px) {
+    .nav {
+      height: 2.5rem;
+    }
+
+    .nav__logo,
+    .measure__word {
+      font-size: 1.75rem;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

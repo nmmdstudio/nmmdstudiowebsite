@@ -29,6 +29,16 @@
     opacity: 1;
   }
 
+  @media (max-height: 500px) {
+    .footer {
+      height: 1.65rem;
+    }
+
+    .footer__text {
+      font-size: 0.75rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .footer__text {
       opacity: 1;
