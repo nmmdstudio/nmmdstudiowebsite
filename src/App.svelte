@@ -106,7 +106,12 @@
   };
 </script>
 
-<main id="mainapp" class="relative w-full h-svh [height:100dvh] overflow-hidden touch-none">
+<!--
+  [height:100svh] is the pre-dvh fallback; h-dvh wins wherever 100dvh parses,
+  matching the original `height: 100svh; height: 100dvh` pair. Tailwind sorts
+  arbitrary properties ahead of its h-* utilities, so `h-svh h-dvh` would not.
+-->
+<main id="mainapp" class="relative w-full h-dvh overflow-hidden touch-none [height:100svh]">
   <ColorWash />
 
   {#if stage === 'loading'}

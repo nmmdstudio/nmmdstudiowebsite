@@ -75,7 +75,7 @@
 </script>
 
 <div
-  class="loader fixed inset-0 z-15 grid place-items-center overflow-hidden {dismissed
+  class="loader fixed inset-0 z-15 grid place-items-center overflow-hidden [transition:opacity_var(--fade)_var(--ease-out)] {dismissed
     ? 'opacity-0 pointer-events-none'
     : 'opacity-100'}"
   class:loader--out={dismissed}
@@ -105,18 +105,21 @@
     >{#if clone.dir === 'center'}{#each LETTERS as letter, n (n)}<span
           class="letter-mask inline-block overflow-hidden align-bottom [padding:0.16em_0.08em_0.1em] [margin:-0.16em_-0.08em_-0.1em]"
           style="--letter-delay: {n * LETTER_STAGGER}s"
-        ><span class="letter inline-block motion-reduce:animate-none">{letter}</span></span>{/each}{:else}{TEXT}{/if}</span>
+        ><span class="letter inline-block">{letter}</span></span>{/each}{:else}{TEXT}{/if}</span>
   {/each}
 </div>
 
 <style>
-  .loader {
-    transition: opacity var(--fade) var(--ease-out);
-  }
-
-  .letter {
-    animation: letter-in var(--letter-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
-    animation-delay: var(--letter-delay);
+  /*
+   * Reduced motion: the letter cascade only animates when the user allows it.
+   * With `prefers-reduced-motion: reduce` no animation is declared at all, so
+   * the letters simply render in their final state.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .letter {
+      animation: letter-in var(--letter-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: var(--letter-delay);
+    }
   }
 
   @keyframes letter-in {

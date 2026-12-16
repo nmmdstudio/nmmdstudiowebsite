@@ -41,10 +41,29 @@
   });
 </script>
 
-<header class="nav" class:nav--in={revealed} class:nav--last={last}>
-  <nav class="nav__bar" aria-label="Home">
+<!--
+  Promoted to its own GPU compositor layer ([transform:translateZ(0)]) with
+  layout containment so logo hover animations never dirty or repaint the frosted
+  backdrop-filter tiles below.
+-->
+<header
+  class="nav relative z-[2] flex-none grid place-items-center h-[clamp(3.75rem,9.5dvh,5.5rem)] [@media(max-height:500px)]:h-[2.5rem] [contain:layout_style] [transform:translateZ(0)] transition-opacity duration-[600ms] ease-[var(--ease-out)] {last
+    ? 'opacity-[0.22]'
+    : 'opacity-100'}"
+  class:nav--in={revealed}
+  class:nav--last={last}
+>
+  <nav class="nav__bar relative grid place-items-center px-6 h-full" aria-label="Home">
+    <!--
+      No overflow:hidden on .letter--added — condensed Big Shoulders glyphs
+      naturally overhang their negative-tracked boxes, so clipping cuts them
+      off. Instead, closing fades opacity quickly (180ms) before width folds
+      back to 0 so glyphs never collide or get clipped.
+    -->
     <a
-      class="nav__logo"
+      class="nav__logo group/nav font-stacked text-[clamp(2.125rem,5.2dvh,3.125rem)] [@media(max-height:500px)]:text-[1.75rem] font-extralight leading-none tracking-[-0.05em] text-neutral-100 no-underline whitespace-nowrap py-1 px-2 [transition:opacity_0.5s_var(--ease-out),transform_0.55s_var(--ease-out)] focus-visible:[outline:0.125rem_solid_var(--color-neutral-100)] focus-visible:[outline-offset:0.25rem] focus-visible:rounded active:[transform:scale(0.95,0.92)] active:duration-[110ms] motion-reduce:opacity-100 motion-reduce:[transform:none] motion-reduce:transition-none {revealed
+        ? 'opacity-100 [transform:none]'
+        : 'opacity-0 [transform:translateY(-0.75rem)]'}"
       href="#top"
       aria-label="NMMD home"
       tabindex={revealed ? 0 : -1}
@@ -59,172 +78,25 @@
         onlogo?.();
       }}
     >{#each LETTERS as letter, i (i)}<span
-          class="letter"
+          class="letter inline-block whitespace-pre {letter.added
+            ? 'w-0 opacity-0 invisible [transition:opacity_0.18s_ease-out,width_0.42s_var(--ease-out),visibility_0.42s_ease-out] [transition-delay:calc((var(--count)_-_1_-_var(--i))_*_0.035s)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:w-[var(--track)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:visible [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:[transition:opacity_0.28s_ease-out,width_var(--letter-duration)_var(--letter-ease),visibility_0s_linear] [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:[transition-delay:calc(var(--i)_*_var(--letter-stagger))] group-focus-visible/nav:w-[var(--track)] group-focus-visible/nav:opacity-100 group-focus-visible/nav:visible group-focus-visible/nav:[transition:opacity_0.28s_ease-out,width_var(--letter-duration)_var(--letter-ease),visibility_0s_linear] group-focus-visible/nav:[transition-delay:calc(var(--i)_*_var(--letter-stagger))]'
+            : ''}"
           class:letter--added={letter.added}
           style="--i: {i}; --track: {track[i] ?? 0}px"
           aria-hidden="true"
         >{letter.char}</span>{/each}</a>
 
-    <span class="measure" aria-hidden="true" bind:this={measureHost}>
-      <span class="measure__word">{#each LETTERS as letter, i (i)}<span
-            class="measure__letter"
+    <span
+      class="measure absolute top-0 left-0 invisible pointer-events-none"
+      aria-hidden="true"
+      bind:this={measureHost}
+    >
+      <span
+        class="measure__word block whitespace-nowrap font-stacked text-[clamp(2.125rem,5.2dvh,3.125rem)] [@media(max-height:500px)]:text-[1.75rem] font-extralight leading-none tracking-[-0.05em]"
+      >{#each LETTERS as letter, i (i)}<span
+            class="measure__letter inline-block"
             data-measure={i}
           >{letter.char}</span>{/each}</span>
     </span>
   </nav>
 </header>
-
-<style>
-  /*
-   * Promoted to its own GPU compositor layer (translateZ(0)) with layout
-   * containment so logo hover animations never dirty or repaint the frosted
-   * backdrop-filter tiles below.
-   */
-  .nav {
-    position: relative;
-    z-index: 2;
-    flex: 0 0 auto;
-    height: clamp(3.75rem, 9.5dvh, 5.5rem);
-    display: grid;
-    place-items: center;
-    contain: layout style;
-    transform: translateZ(0);
-    transition: opacity 0.6s var(--ease-out);
-  }
-
-  .nav--last {
-    opacity: 0.22;
-  }
-
-  .nav__bar {
-    position: relative;
-    display: grid;
-    place-items: center;
-    padding: 0 1.5rem;
-    height: 100%;
-  }
-
-  .nav__logo,
-  .measure__word {
-    font-family: var(--font-stacked);
-    font-size: clamp(2.125rem, 5.2dvh, 3.125rem);
-    font-weight: 200;
-    line-height: 1;
-    letter-spacing: -0.05em;
-  }
-
-  .nav__logo {
-    color: var(--color-neutral-100);
-    text-decoration: none;
-    white-space: nowrap;
-    padding: 0.25rem 0.5rem;
-
-    opacity: 0;
-    transform: translateY(-0.75rem);
-    transition:
-      opacity 0.5s var(--ease-out),
-      transform 0.55s var(--ease-out);
-  }
-
-  .nav--in .nav__logo {
-    opacity: 1;
-    transform: none;
-  }
-
-  .nav__logo:active {
-    transform: scale(0.95, 0.92);
-    transition-duration: 110ms;
-  }
-
-  .nav__logo:focus-visible {
-    outline: 0.125rem solid var(--color-neutral-100);
-    outline-offset: 0.25rem;
-    border-radius: 0.25rem;
-  }
-
-  .nav__logo .letter {
-    display: inline-block;
-    white-space: pre;
-  }
-
-  /*
-   * No overflow:hidden — condensed Big Shoulders glyphs naturally overhang
-   * their negative-tracked boxes, so clipping cuts off the letters. Instead,
-   * closing fades opacity quickly (180ms) before width folds back to 0 so
-   * glyphs never collide or get clipped.
-   */
-  .nav__logo .letter--added {
-    width: 0;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 0.18s ease-out,
-      width 0.42s var(--ease-out),
-      visibility 0.42s ease-out;
-    transition-delay: calc((var(--count) - 1 - var(--i)) * 0.035s);
-  }
-
-  .nav__logo:focus-visible .letter--added {
-    width: var(--track);
-    opacity: 1;
-    visibility: visible;
-    transition:
-      opacity 0.28s ease-out,
-      width var(--letter-duration) var(--letter-ease),
-      visibility 0s linear;
-    transition-delay: calc(var(--i) * var(--letter-stagger));
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .nav__logo:hover .letter--added {
-      width: var(--track);
-      opacity: 1;
-      visibility: visible;
-      transition:
-        opacity 0.28s ease-out,
-        width var(--letter-duration) var(--letter-ease),
-        visibility 0s linear;
-      transition-delay: calc(var(--i) * var(--letter-stagger));
-    }
-  }
-
-  .measure {
-    position: absolute;
-    top: 0;
-    left: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .measure__word {
-    display: block;
-    white-space: nowrap;
-  }
-
-  .measure__letter {
-    display: inline-block;
-  }
-
-  @media (max-height: 500px) {
-    .nav {
-      height: 2.5rem;
-    }
-
-    .nav__logo,
-    .measure__word {
-      font-size: 1.75rem;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .nav__logo {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-
-    .nav__logo .letter--added {
-      transition: none;
-    }
-  }
-</style>

@@ -76,8 +76,8 @@
 </script>
 
 <div
-  class="landing fixed inset-0 z-10 flex flex-col items-center justify-center w-full h-svh [height:100dvh] text-center {dismissed
-    ? 'opacity-0 pointer-events-none'
+  class="landing fixed inset-0 z-10 flex flex-col items-center justify-center w-full h-dvh [height:100svh] text-center [transition:opacity_var(--exit-duration)_var(--ease-out)] {dismissed
+    ? 'opacity-0 pointer-events-none motion-reduce:[transition:opacity_0.2s_linear]'
     : 'opacity-100'}"
   class:landing--revealed={entered}
   class:landing--resolved={resolved}
@@ -90,19 +90,24 @@
 >
   <span
     class="nmmd block font-stacked text-[clamp(3.5rem,11vw,5.5rem)] font-extralight leading-[0.9] tracking-[-0.07em] whitespace-nowrap text-neutral-100 [transition:opacity_0.65s_var(--ease-out),transform_0.65s_var(--ease-out)] motion-reduce:opacity-100 motion-reduce:[transform:none] motion-reduce:transition-none {entered
-      ? 'opacity-100 [transform:none]'
+      ? 'opacity-100 [transform:none] delay-[0.12s]'
       : 'opacity-0 [transform:translateY(0.4em)]'}"
     aria-label={WORD}
   >{#each LETTERS as letter, i (i)}<span
-        class="letter inline-block whitespace-pre"
-        class:letter--added={letter.added}
+        class="{letter.added
+          ? resolved
+            ? 'letter letter--added inline-block whitespace-pre w-[var(--track)] opacity-100 [transition:opacity_var(--letter-duration)_var(--ease-out),width_var(--letter-duration)_var(--ease-out)] [transition-delay:calc(var(--i)_*_var(--letter-stagger))] motion-reduce:transition-none'
+            : measured
+              ? 'letter letter--added inline-block whitespace-pre w-0 opacity-0 motion-reduce:w-[var(--track)] motion-reduce:opacity-100'
+              : 'letter letter--added hidden'
+          : 'letter inline-block whitespace-pre'}"
         class:letter--measured={measured}
         style="--i: {i}; --track: {track[i] ?? 0}px"
         aria-hidden="true"
       >{letter.char}</span>{/each}</span>
   <span
     class="studio block font-studio text-[clamp(1.25rem,3.2vw,2.8125rem)] font-bold leading-none tracking-[-0.05em] text-neutral-100 [transition:opacity_0.65s_var(--ease-out),transform_0.65s_var(--ease-out)] motion-reduce:opacity-100 motion-reduce:[transform:none] motion-reduce:transition-none {entered
-      ? 'opacity-100 [transform:none]'
+      ? 'opacity-100 [transform:none] delay-[0.25s]'
       : 'opacity-0 [transform:translateY(0.4em)]'}"
     aria-hidden="true"
   >STUDIO</span>
@@ -120,50 +125,3 @@
         >{letter.char}</span>{/each}</span>
   </span>
 </div>
-
-<style>
-  .landing {
-    transition: opacity var(--exit-duration) var(--ease-out);
-  }
-
-  .landing:not(.landing--resolved) .letter--added:not(.letter--measured) {
-    display: none;
-  }
-
-  .landing:not(.landing--resolved) .letter--added.letter--measured {
-    opacity: 0;
-    width: 0;
-  }
-
-  .landing--resolved .letter--added {
-    opacity: 1;
-    width: var(--track);
-    transition:
-      opacity var(--letter-duration) var(--ease-out),
-      width var(--letter-duration) var(--ease-out);
-    transition-delay: calc(var(--i) * var(--letter-stagger));
-  }
-
-  .landing--revealed .nmmd {
-    transition-delay: 0.12s;
-  }
-
-  .landing--revealed .studio {
-    transition-delay: 0.25s;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .landing:not(.landing--resolved) .letter--added.letter--measured {
-      opacity: 1;
-      width: var(--track);
-    }
-
-    .landing--resolved .letter--added {
-      transition: none;
-    }
-
-    .landing--out {
-      transition: opacity 0.2s linear;
-    }
-  }
-</style>
