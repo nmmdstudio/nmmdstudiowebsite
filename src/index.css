@@ -46,21 +46,6 @@
   }
 
   /*
-   * Pre-rendered ambient color wash on its own static GPU layer.
-   * No live SVG filter graph means partial tile repaints can never produce
-   * horizontal seams through the frosted backdrop-filter blocks above.
-   */
-  .wash {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -2;
-    pointer-events: none;
-    transform: translateZ(0);
-  }
-
-  /*
    * Subtle pre-baked monochrome film grain above the page.
    * Normal alpha compositing over a tiny static PNG avoids Chromium's
    * mix-blend-mode + backdrop-filter tile-seam artifact.

@@ -574,7 +574,7 @@
 </script>
 
 <section
-  class="blocks"
+  class="blocks relative mx-auto flex min-h-0 w-full max-w-[87.5rem] flex-[1_1_0] flex-col overflow-hidden pt-[0.375rem] px-6 pb-[0.625rem] max-sm:pt-1 max-sm:px-4 max-sm:pb-2 [@media(max-height:500px)]:pt-1"
   class:blocks--in={revealed}
   class:blocks--entered={entered}
   class:blocks--end={isEnd}
@@ -588,15 +588,20 @@
   bind:this={sectionEl}
   aria-label="Selected work and contact"
 >
-  <div class="column" bind:this={columnEl}>
-    <div class="stack">
+  <div
+    class="column flex min-h-0 flex-[1_1_0] flex-col gap-[clamp(0.625rem,1.35dvh,1rem)] max-sm:gap-2"
+    bind:this={columnEl}
+  >
+    <div
+      class="stack flex min-h-0 flex-[1_1_0] flex-col gap-[clamp(0.625rem,1.35dvh,1rem)] max-sm:gap-2"
+    >
       {#each STACK_BLOCKS as block, i (block.id)}
         {@const isShort = stripFlags[i]}
         {@const isCompactWork = block.id === 'work' && workCompact}
         {@const isClickable = isShort || isCompactWork}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
         <article
-          class="block block--{block.id}"
+          class="block block--{block.id} relative isolate flex min-h-0 flex-[1_1_0%] flex-col justify-end overflow-hidden border-none bg-transparent backdrop-blur-[1.125rem] [contain:layout_style] p-[clamp(1rem,2.2dvh,1.75rem)_clamp(1.25rem,2.5vw,2rem)] max-sm:p-[1rem_1.25rem] [@media(max-height:500px)]:[html_&]:p-[0.375rem_1rem] rounded-[2.25rem] [&.block--short]:rounded-[1.75rem] max-sm:rounded-[1.5rem] [@media(max-height:500px)]:[html_&]:rounded-[1.125rem] [@media(max-height:500px)]:[html_&.block--short]:rounded-[1.125rem] [&.block--clickable]:cursor-pointer [&.block--clickable]:select-none [&.block--clickable]:[-webkit-user-select:none] focus-visible:[outline:0.125rem_solid_var(--color-neutral-100)] focus-visible:[outline-offset:0.1875rem]"
           class:block--short={isShort}
           class:block--tiled={!isShort}
           class:block--compact={isCompactWork}
@@ -619,27 +624,49 @@
           }}
         >
           {#if block.id === 'work'}
-            <span class="block__hey" bind:this={heyEl}>hey !!</span>
-            <p class="block__tagline" bind:this={taglineEl}>
+            <span
+              class="block__hey absolute top-1/2 left-0 z-[1] [transform-origin:left_center] [transform:translate3d(calc(50cqi_-_50%),-50%,0)_scale(1)] font-borel text-[clamp(3.25rem,7.2vw,6rem)] font-normal leading-[1] text-neutral-100 whitespace-nowrap max-sm:text-[clamp(2.65rem,11vw,3.5rem)] [@media(max-height:500px)]:[html_&]:text-[1.65rem]"
+              bind:this={heyEl}>hey !!</span>
+            <p
+              class="block__tagline absolute top-1/2 left-0 z-[1] m-0 w-max max-w-[calc(100cqi_-_2_*_var(--work-pad))] text-center [transform-origin:left_center] [transform:translate3d(calc(50cqi_-_50%),3.6rem,0)_scale(1)] font-display text-[clamp(0.9375rem,1.45vw,1.25rem)] font-light leading-[1.45] text-neutral-400 [.block--compact_&]:text-left max-sm:text-[0.9375rem] [@media(max-height:500px)]:[html_&]:text-[0.75rem] [@media(max-height:500px)]:[html_&]:leading-[1.25]"
+              bind:this={taglineEl}
+            >
               we are an indie design and dev studio
             </p>
           {:else}
-            <div class="block__strip-label" class:block__strip-label--visible={isShort}>
-              <span class="block__strip-title">{block.label}</span>
+            <div
+              class="block__strip-label absolute inset-0 z-[1] flex items-center p-[0_clamp(1.5rem,4vw,3.5rem)] pointer-events-none opacity-0 [transform:translate3d(0,-6px,0)] [transition:opacity_0.2s_ease-out,transform_0.32s_var(--ease-out)] max-sm:p-[0_1.5rem]"
+              class:block__strip-label--visible={isShort}
+            >
+              <span
+                class="block__strip-title font-display text-[clamp(1.125rem,2.2vw,1.5rem)] font-light leading-[1.15] text-neutral-100 [@media(max-height:500px)]:text-[1rem]"
+              >{block.label}</span>
             </div>
-            <div class="block__content" class:block__content--visible={!isShort} aria-hidden={isShort}>
-              <h2 class="block__title">{block.label}</h2>
-              <p class="block__body">{block.body}</p>
+            <div
+              class="block__content relative z-[1] flex flex-col gap-[0.45rem] opacity-0 [transform:translate3d(0,14px,0)] pointer-events-none [transition:opacity_0.16s_ease-out,transform_0.24s_ease-out] [@media(max-height:500px)]:gap-[0.15rem]"
+              class:block__content--visible={!isShort}
+              aria-hidden={isShort}
+            >
+              <h2
+                class="block__title m-0 font-display text-[clamp(1.125rem,2.2vw,1.5rem)] font-medium leading-[1.15] text-neutral-100 [@media(max-height:500px)]:text-[1rem]"
+              >{block.label}</h2>
+              <p
+                class="block__body m-0 max-w-[44ch] text-[clamp(0.875rem,1.4vw,0.9375rem)] leading-[1.55] text-neutral-400 [@media(max-height:500px)]:text-[0.75rem] [@media(max-height:500px)]:leading-[1.25]"
+              >{block.body}</p>
             </div>
           {/if}
         </article>
       {/each}
     </div>
 
-    <div class="row" class:row--expanded={isEnd} bind:this={rowEl}>
+    <div
+      class="row flex-none w-full mx-auto grid grid-cols-5 gap-(--row-gap) max-sm:flex max-sm:flex-wrap max-sm:justify-center max-sm:[align-content:flex-start] max-sm:max-w-full"
+      class:row--expanded={isEnd}
+      bind:this={rowEl}
+    >
       {#each SOCIAL_LINKS as link, i (link.id)}
         <a
-          class="block block--small block--{link.id}"
+          class="block block--small block--{link.id} relative isolate flex flex-none min-h-0 flex-col justify-center items-center overflow-hidden border-none bg-transparent backdrop-blur-[1.125rem] [contain:layout_style] h-full w-full p-[0_0.75rem] text-center [text-decoration:none] text-neutral-100 rounded-[2.5rem] [.row--expanded_&]:rounded-[2.25rem] max-sm:rounded-[1.5rem] max-sm:[.row--expanded_&.block--small]:rounded-[1.5rem] max-sm:p-[0_0.5rem] max-sm:h-[calc((100%_-_var(--row-gap))_/_2)] max-sm:[.row--expanded_&.block--small]:[width:var(--tile-size)] max-sm:[.row--expanded_&.block--small]:[height:var(--tile-size)] [@media(max-height:500px)]:[html_&]:p-[0.375rem_1rem] [@media(max-height:500px)]:[html_&]:rounded-[1.125rem] focus-visible:[outline:0.125rem_solid_var(--color-neutral-100)] focus-visible:[outline-offset:0.1875rem] {link.id === 'behance' || link.id === 'x' ? 'max-sm:w-[calc((100%_-_var(--row-gap)_-_1px)_/_2)]' : 'max-sm:w-[calc((100%_-_var(--row-gap)_*_2_-_1px)_/_3)]'}"
           style="--index: {i}"
           bind:this={smallEls[i]}
           href={link.href}
@@ -647,14 +674,16 @@
           rel={link.external ? 'noopener noreferrer' : undefined}
           tabindex={revealed ? 0 : -1}
         >
-          <span class="block__social-label">{link.label}</span>
+          <span
+            class="block__social-label relative z-[1] font-display text-[clamp(0.8125rem,1.2vw,0.9375rem)] font-medium leading-[1.2] whitespace-nowrap max-sm:text-[0.8125rem]"
+          >{link.label}</span>
         </a>
       {/each}
     </div>
   </div>
 
   <button
-    class="to-top"
+    class="to-top absolute right-6 bottom-[0.875rem] z-[5] grid place-items-center w-[clamp(3.25rem,5.5vw,5rem)] h-[clamp(3.25rem,5.5vw,5rem)] p-0 [border:0.0625rem_solid_rgb(255_255_255_/_0.12)] rounded-[1.35rem] bg-transparent backdrop-blur-[1.125rem] text-neutral-100 cursor-pointer opacity-0 [transform:translate3d(0,20px,0)_scale(0.72)] pointer-events-none focus-visible:[outline:0.125rem_solid_var(--color-neutral-100)] focus-visible:[outline-offset:0.25rem] max-sm:right-4 max-sm:bottom-3 max-sm:w-12 max-sm:h-12 max-sm:rounded-[0.9375rem]"
     class:to-top--in={isEnd}
     bind:this={toTopEl}
     onclick={handleToTop}
@@ -677,72 +706,60 @@
     </svg>
   </button>
 
-  <div class="end-mark" class:end-mark--in={isEnd} aria-hidden="true">
-    <span class="end-mark__name">NAMMADE</span>
-    <span class="end-mark__studio">STUDIO</span>
+  <div
+    class="end-mark absolute left-1/2 bottom-2 z-[4] flex flex-col items-center gap-0 pointer-events-none opacity-0 [transform:translate3d(-50%,24px,0)_scale(0.64)] max-sm:bottom-[0.625rem]"
+    class:end-mark--in={isEnd}
+    aria-hidden="true"
+  >
+    <span
+      class="end-mark__name font-stacked text-[clamp(2.5rem,8.5vw,5rem)] font-extralight leading-[0.9] tracking-[-0.07em] text-neutral-100 [@media(max-height:500px)]:text-[1.85rem]"
+    >NAMMADE</span>
+    <span
+      class="end-mark__studio font-studio text-[clamp(1rem,2.5vw,2.35rem)] font-bold leading-[1] tracking-[-0.05em] text-neutral-100 [@media(max-height:500px)]:text-[0.8rem]"
+    >STUDIO</span>
   </div>
 </section>
 
 <style>
-  .blocks {
-    position: relative;
-    flex: 1 1 0;
-    min-height: 0;
-    width: 100%;
-    max-width: 87.5rem;
-    margin: 0 auto;
-    padding: 0.375rem 1.5rem 0.625rem;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .column {
-    flex: 1 1 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(0.625rem, 1.35dvh, 1rem);
-  }
-
-  .stack {
-    flex: 1 1 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(0.625rem, 1.35dvh, 1rem);
-  }
+  /*
+   * Residual CSS: the layers Tailwind utilities cannot express.
+   *
+   * Everything static — layout, flex/grid, spacing, padding, radius,
+   * backdrop-blur, typography, color, positioning, focus rings and the
+   * max-sm / short-viewport media overrides — lives in utility classes on the
+   * markup. What remains here is deliberately unlayered (Svelte component
+   * CSS), so it beats Tailwind's @layer utilities:
+   *
+   *   - the entrance/hover transition system, whose easings and delays ride
+   *     the dynamic vars (--rise-ease, --hover-ease, --end-ease, --index)
+   *     injected inline on the section, and the .blocks--entered rules that
+   *     strip the CSS transform transition so the 120Hz JS springs own motion;
+   *   - the reveal styles for the state classes, which must override the
+   *     utility bases (opacity/transform/pointer-events);
+   *   - .block--work's container plumbing (--work-pad, cqi space) that the
+   *     hey/tagline springs blend against;
+   *   - the ::before/::after glass and glow pseudo-elements, with their
+   *     border-area @supports and touch fallbacks;
+   *   - the fine-pointer hover/active transforms and the reduced-motion
+   *     overrides, which must win over every layered utility.
+   */
 
   /*
    * Frosted glass blocks.
    *
-   * Unified border/glow geometry: .block itself carries NO border so inset: 0
-   * on BOTH ::before (1px base border + grain) and ::after (1px cursor glow)
-   * occupies the exact same outer box (0,0)-(W,H) with inherited border-radius
-   * and corner-shape: squircle. Zero 1px offset, zero circular crescent seam.
+   * Unified border/glow geometry: .block itself carries NO border (the
+   * border-none utility) so inset: 0 on BOTH ::before (1px base border +
+   * grain) and ::after (1px cursor glow) occupies the exact same outer box
+   * (0,0)-(W,H) with inherited border-radius and corner-shape: squircle.
+   * Zero 1px offset, zero circular crescent seam. The -webkit twin of the
+   * backdrop blur stays here beside its standard pair so the two never
+   * drift; every other static property is a utility on the markup.
    */
   .block {
     --block-border: rgb(255 255 255 / 0.11);
-
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: 0;
-    overflow: hidden;
-
-    flex: 1 1 0%;
-    padding: clamp(1rem, 2.2dvh, 1.75rem) clamp(1.25rem, 2.5vw, 2rem);
-    border: none;
-    border-radius: 2.25rem;
-    background: transparent;
     backdrop-filter: blur(1.125rem);
     -webkit-backdrop-filter: blur(1.125rem);
-    contain: layout style;
 
-    opacity: 0;
-    transform: translateY(4.25rem) scale(0.92);
     transition:
       opacity 0.65s ease-out,
       transform 0.9s var(--rise-ease),
@@ -771,20 +788,23 @@
     transition-delay: 0ms;
   }
 
-  .block--clickable {
-    cursor: pointer;
-    user-select: none;
-    -webkit-user-select: none;
+  /*
+   * The work block's cqi plumbing: --work-pad feeds the tagline's max-width
+   * and the JS spring's compact blend; the inline-size container turns 50cqi
+   * into the centered hey/tagline rest positions. padding stays 0 here (it
+   * beats the utility paddings at every breakpoint) exactly as it did before
+   * the migration.
+   */
+  .block--work {
+    --work-pad: clamp(1.5rem, 5vw, 4.5rem);
+    container-type: inline-size;
+    contain: inline-size style;
+    padding: 0;
   }
 
   .block--clickable:active {
     transform: scale(0.99, 0.965);
     transition: transform 110ms ease-out;
-  }
-
-  .block--clickable:focus-visible {
-    outline: 0.125rem solid var(--color-neutral-100);
-    outline-offset: 0.1875rem;
   }
 
   /* Base 1px border + pre-baked static grain aligned to the exact outer squircle. */
@@ -852,163 +872,19 @@
     }
   }
 
-  .block--short {
-    border-radius: 1.75rem;
-  }
-
-  /* Smooth cross-fade between collapsed strip title and expanded editorial card. */
-  .block__strip-label {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    padding: 0 clamp(1.5rem, 4vw, 3.5rem);
-    pointer-events: none;
-
-    opacity: 0;
-    transform: translate3d(0, -6px, 0);
-    transition:
-      opacity 0.2s ease-out,
-      transform 0.32s var(--ease-out);
-  }
-
-  .block__strip-label--visible {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    transition:
-      opacity 0.28s ease-out 0.14s,
-      transform 0.42s var(--ease-out) 0.1s;
-  }
-
-  .block__strip-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.125rem, 2.2vw, 1.5rem);
-    font-weight: 300;
-    line-height: 1.15;
-    color: var(--color-neutral-100);
-  }
-
-  .block__content {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-    pointer-events: none;
-    transition:
-      opacity 0.16s ease-out,
-      transform 0.24s ease-out;
-  }
-
-  .block__content--visible {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-    pointer-events: auto;
-    transition:
-      opacity 0.34s ease-out 0.12s,
-      transform 0.52s var(--ease-out) 0.08s;
-  }
-
-  .block__title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: clamp(1.125rem, 2.2vw, 1.5rem);
-    font-weight: 500;
-    line-height: 1.15;
-    color: var(--color-neutral-100);
-  }
-
-  .block__body {
-    max-width: 44ch;
-    margin: 0;
-    font-size: clamp(0.875rem, 1.4vw, 0.9375rem);
-    line-height: 1.55;
-    color: var(--color-neutral-400);
-  }
-
-  /* Block 1: "hey !!" dead-centered via 120Hz spring transform (GPU-only). */
-  .block--work {
-    --work-pad: clamp(1.5rem, 5vw, 4.5rem);
-    container-type: inline-size;
-    contain: inline-size style;
-    padding: 0;
-  }
-
-  .block__hey {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    z-index: 1;
-    transform-origin: left center;
-    transform: translate3d(calc(50cqi - 50%), -50%, 0) scale(1);
-
-    font-family: var(--font-borel);
-    font-size: clamp(3.25rem, 7.2vw, 6rem);
-    font-weight: 400;
-    line-height: 1;
-    color: var(--color-neutral-100);
-    white-space: nowrap;
-  }
-
-  .block__tagline {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    z-index: 1;
-    margin: 0;
-    width: max-content;
-    max-width: calc(100cqi - 2 * var(--work-pad));
-    text-align: center;
-    transform-origin: left center;
-    transform: translate3d(calc(50cqi - 50%), 3.6rem, 0) scale(1);
-
-    font-family: var(--font-display);
-    font-size: clamp(0.9375rem, 1.45vw, 1.25rem);
-    font-weight: 300;
-    line-height: 1.45;
-    color: var(--color-neutral-400);
-  }
-
-  .block--work.block--compact .block__tagline {
-    text-align: left;
-  }
-
-  /* Social links row: height & max-width driven directly by 120Hz springs. */
-  .row {
-    flex: 0 0 auto;
-    width: 100%;
-    margin-inline: auto;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--row-gap);
-  }
-
+  /*
+   * Social links row: height & max-width are driven directly by the 120Hz
+   * springs as inline styles. The tiles' static geometry is on the anchors;
+   * their entrance transition and the entered-state hover easing stay here
+   * with the rest of the transition system.
+   */
   .block--small {
-    flex: none;
-    height: 100%;
-    width: 100%;
-    justify-content: center;
-    align-items: center;
-    padding: 0 0.75rem;
-    text-align: center;
-    text-decoration: none;
-    color: var(--color-neutral-100);
-    border-radius: 2.5rem;
-    transform: translateY(5rem) scale(0.88);
     transition:
       opacity 0.65s ease-out,
       transform 0.9s var(--rise-ease),
       border-radius 0.52s var(--ease-out),
       corner-shape 0.52s var(--ease-out);
     transition-delay: calc(340ms + var(--index, 0) * 60ms);
-  }
-
-  .row--expanded .block--small {
-    border-radius: 2.25rem;
   }
 
   .blocks--entered .block--small {
@@ -1023,19 +899,30 @@
     transition-duration: 100ms;
   }
 
-  .block--small:focus-visible {
-    outline: 0.125rem solid var(--color-neutral-100);
-    outline-offset: 0.1875rem;
+  /*
+   * Strip/card cross-fade reveal states. The base states (opacity-0, the
+   * translated transforms, the base transitions) are utilities on the
+   * markup; the --visible halves live here because these elements' class
+   * attributes carry Svelte class: directives, and this Svelte version
+   * entity-escapes '&' inside such attributes — a [&…]: variant utility would
+   * be written into the DOM as [&amp;…] and never match its own CSS. Unlayered,
+   * these beat the utility bases exactly like they did before the migration.
+   */
+  .block__strip-label--visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 0.28s ease-out 0.14s,
+      transform 0.42s var(--ease-out) 0.1s;
   }
 
-  .block__social-label {
-    position: relative;
-    z-index: 1;
-    font-family: var(--font-display);
-    font-size: clamp(0.8125rem, 1.2vw, 0.9375rem);
-    font-weight: 500;
-    line-height: 1.2;
-    white-space: nowrap;
+  .block__content--visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+    transition:
+      opacity 0.34s ease-out 0.12s,
+      transform 0.52s var(--ease-out) 0.08s;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -1053,30 +940,15 @@
     }
   }
 
-  /* Take-to-the-top frosted squircle button. */
+  /*
+   * Take-to-the-top: static geometry lives on the button; this holds the
+   * --end-ease reveal transition, the -webkit twin of the blur, and the
+   * entered-state reveal + delay that the utilities cannot override against.
+   */
   .to-top {
-    position: absolute;
-    right: 1.5rem;
-    bottom: 0.875rem;
-    z-index: 5;
-
-    display: grid;
-    place-items: center;
-    width: clamp(3.25rem, 5.5vw, 5rem);
-    height: clamp(3.25rem, 5.5vw, 5rem);
-    padding: 0;
-
-    border: 0.0625rem solid rgb(255 255 255 / 0.12);
-    border-radius: 1.35rem;
-    background: transparent;
     backdrop-filter: blur(1.125rem);
     -webkit-backdrop-filter: blur(1.125rem);
-    color: var(--color-neutral-100);
-    cursor: pointer;
 
-    opacity: 0;
-    transform: translate3d(0, 20px, 0) scale(0.72);
-    pointer-events: none;
     transition:
       opacity 0.35s ease-out,
       transform 0.72s var(--end-ease),
@@ -1090,11 +962,6 @@
     transition-delay: 200ms;
   }
 
-  .to-top:focus-visible {
-    outline: 0.125rem solid var(--color-neutral-100);
-    outline-offset: 0.25rem;
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .to-top--in:hover {
       transform: translate3d(0, -4px, 0) scale(1.09);
@@ -1103,20 +970,11 @@
     }
   }
 
-  /* Closing wordmark: big joyful bubble pop into the reserved bottom space. */
+  /*
+   * Closing wordmark: same pattern — utilities hold the static layer, this
+   * holds the --end-ease pop, the entered-state reveal and its delay.
+   */
   .end-mark {
-    position: absolute;
-    left: 50%;
-    bottom: 0.5rem;
-    z-index: 4;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    pointer-events: none;
-
-    opacity: 0;
-    transform: translate3d(-50%, 24px, 0) scale(0.64);
     transition:
       opacity 0.35s ease-out,
       transform 0.78s var(--end-ease);
@@ -1128,154 +986,32 @@
     transition-delay: 110ms;
   }
 
-  .end-mark__name {
-    font-family: var(--font-stacked);
-    font-size: clamp(2.5rem, 8.5vw, 5rem);
-    font-weight: 200;
-    line-height: 0.9;
-    letter-spacing: -0.07em;
-    color: var(--color-neutral-100);
-  }
-
-  .end-mark__studio {
-    font-family: var(--font-studio);
-    font-size: clamp(1rem, 2.5vw, 2.35rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.05em;
-    color: var(--color-neutral-100);
-  }
-
-  /* Mobile layout (<= 640px) */
+  /*
+   * Mobile (<= 640px): every static override is a max-sm: utility on the
+   * markup now, and the short-viewport (max-height: 500px) overrides ride
+   * [@media(max-height:500px)]: variants. Only --work-pad stays here: the
+   * tagline's max-width calc and the JS compact blend read it, and it must
+   * beat the utility layer like the rest of this block.
+   */
   @media (max-width: 640px) {
-    .blocks {
-      padding: 0.25rem 1rem 0.5rem;
-    }
-
-    .column,
-    .stack {
-      gap: 0.5rem;
-    }
-
-    .block {
-      border-radius: 1.5rem;
-      padding: 1rem 1.25rem;
-    }
-
-    .block--short {
-      border-radius: 1.75rem;
-    }
-
-    .block__strip-label {
-      padding: 0 1.5rem;
-    }
-
     .block--work {
       --work-pad: 1.25rem;
-      padding: 0;
-    }
-
-    .block__hey {
-      font-size: clamp(2.65rem, 11vw, 3.5rem);
-    }
-
-    .block__tagline {
-      font-size: 0.9375rem;
-    }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-content: flex-start;
-      gap: var(--row-gap);
-      max-width: 100%;
-    }
-
-    .block--small {
-      flex: 0 0 auto;
-      width: calc((100% - var(--row-gap) * 2 - 1px) / 3);
-      height: calc((100% - var(--row-gap)) / 2);
-      border-radius: 1.5rem;
-      padding: 0 0.5rem;
-    }
-
-    .block--behance,
-    .block--x {
-      width: calc((100% - var(--row-gap) - 1px) / 2);
-    }
-
-    .row--expanded .block--small {
-      width: var(--tile-size);
-      height: var(--tile-size);
-      border-radius: 1.5rem;
-    }
-
-    .block__social-label {
-      font-size: 0.8125rem;
-    }
-
-    .to-top {
-      right: 1rem;
-      bottom: 0.75rem;
-      width: 3rem;
-      height: 3rem;
-      border-radius: 0.9375rem;
-    }
-
-    .end-mark {
-      bottom: 0.625rem;
     }
   }
 
+  /*
+   * Short viewports (max-height: 500px): the same &-escaping constraint as the
+   * reveal states above — the column/stack gap and the to-top / end-mark
+   * overrides sit on class:-directive or directive-free static elements and
+   * cannot carry [&…]: variants safely. Unlayered here, they beat the max-sm
+   * utilities on the combined (narrow AND short) viewport exactly as the old
+   * stylesheet order did. Every other short-viewport override rides
+   * [@media(max-height:500px)]: variants on the markup.
+   */
   @media (max-height: 500px) {
-    .blocks {
-      padding-top: 0.25rem;
-    }
-
     .column,
     .stack {
       gap: 0.375rem;
-    }
-
-    .block {
-      padding: 0.375rem 1rem;
-      border-radius: 1.125rem;
-    }
-
-    .block--work {
-      padding: 0;
-    }
-
-    .block__hey {
-      font-size: 1.65rem;
-    }
-
-    .block__strip-title,
-    .block__title {
-      font-size: 1rem;
-    }
-
-    .block__content {
-      gap: 0.15rem;
-    }
-
-    .block__tagline,
-    .block__body {
-      font-size: 0.75rem;
-      line-height: 1.25;
-    }
-
-    .end-mark {
-      bottom: 0.25rem;
-    }
-
-    .end-mark__name {
-      font-size: 1.85rem;
-    }
-
-    .end-mark__studio {
-      font-size: 0.8rem;
     }
 
     .to-top {
@@ -1283,6 +1019,10 @@
       width: 2.65rem;
       height: 2.65rem;
       border-radius: 0.85rem;
+    }
+
+    .end-mark {
+      bottom: 0.25rem;
     }
   }
 

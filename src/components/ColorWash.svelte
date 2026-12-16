@@ -109,4 +109,16 @@
   });
 </script>
 
-<canvas class="wash" bind:this={canvasEl} aria-hidden="true"></canvas>
+<!--
+  Pre-rendered ambient color wash on its own static GPU layer.
+  No live SVG filter graph means partial tile repaints can never produce
+  horizontal seams through the frosted backdrop-filter blocks above.
+
+  The layout lives in Tailwind utilities now (the old `.wash` rule in
+  index.css is gone); `wash` itself stays as the semantic hook class.
+-->
+<canvas
+  class="wash fixed inset-0 -z-2 h-full w-full pointer-events-none [transform:translateZ(0)]"
+  bind:this={canvasEl}
+  aria-hidden="true"
+></canvas>
