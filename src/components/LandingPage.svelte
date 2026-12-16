@@ -76,7 +76,9 @@
 </script>
 
 <div
-  class="landing"
+  class="landing fixed inset-0 z-10 flex flex-col items-center justify-center w-full h-svh [height:100dvh] text-center {dismissed
+    ? 'opacity-0 pointer-events-none'
+    : 'opacity-100'}"
   class:landing--revealed={entered}
   class:landing--resolved={resolved}
   class:landing--out={dismissed}
@@ -86,18 +88,34 @@
     --exit-duration: {EXIT_DURATION}s;
   "
 >
-  <span class="nmmd" aria-label={WORD}>{#each LETTERS as letter, i (i)}<span
-        class="letter"
+  <span
+    class="nmmd block font-stacked text-[clamp(3.5rem,11vw,5.5rem)] font-extralight leading-[0.9] tracking-[-0.07em] whitespace-nowrap text-neutral-100 [transition:opacity_0.65s_var(--ease-out),transform_0.65s_var(--ease-out)] motion-reduce:opacity-100 motion-reduce:[transform:none] motion-reduce:transition-none {entered
+      ? 'opacity-100 [transform:none]'
+      : 'opacity-0 [transform:translateY(0.4em)]'}"
+    aria-label={WORD}
+  >{#each LETTERS as letter, i (i)}<span
+        class="letter inline-block whitespace-pre"
         class:letter--added={letter.added}
         class:letter--measured={measured}
         style="--i: {i}; --track: {track[i] ?? 0}px"
         aria-hidden="true"
       >{letter.char}</span>{/each}</span>
-  <span class="studio" aria-hidden="true">STUDIO</span>
+  <span
+    class="studio block font-studio text-[clamp(1.25rem,3.2vw,2.8125rem)] font-bold leading-none tracking-[-0.05em] text-neutral-100 [transition:opacity_0.65s_var(--ease-out),transform_0.65s_var(--ease-out)] motion-reduce:opacity-100 motion-reduce:[transform:none] motion-reduce:transition-none {entered
+      ? 'opacity-100 [transform:none]'
+      : 'opacity-0 [transform:translateY(0.4em)]'}"
+    aria-hidden="true"
+  >STUDIO</span>
 
-  <span class="measure" aria-hidden="true" bind:this={measureHost}>
-    <span class="measure__word">{#each LETTERS as letter, i (i)}<span
-          class="measure__letter"
+  <span
+    class="measure absolute top-0 left-0 invisible pointer-events-none"
+    aria-hidden="true"
+    bind:this={measureHost}
+  >
+    <span
+      class="measure__word block font-stacked text-[clamp(3.5rem,11vw,5.5rem)] font-extralight leading-[0.9] tracking-[-0.07em] whitespace-nowrap"
+    >{#each LETTERS as letter, i (i)}<span
+          class="measure__letter inline-block"
           data-measure={i}
         >{letter.char}</span>{/each}</span>
   </span>
@@ -105,46 +123,7 @@
 
 <style>
   .landing {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100svh;
-    height: 100dvh;
-    text-align: center;
-    opacity: 1;
     transition: opacity var(--exit-duration) var(--ease-out);
-  }
-
-  .nmmd,
-  .studio {
-    display: block;
-    font-family: var(--font-display);
-    font-weight: 400;
-    color: var(--color-neutral-100);
-    opacity: 0;
-    transform: translateY(0.4em);
-    transition:
-      opacity 0.65s var(--ease-out),
-      transform 0.65s var(--ease-out);
-  }
-
-  .nmmd {
-    font-family: var(--font-stacked);
-    font-size: clamp(3.5rem, 11vw, 5.5rem);
-    font-weight: 200;
-    line-height: 0.9;
-    letter-spacing: -0.07em;
-    white-space: nowrap;
-  }
-
-  .letter {
-    display: inline-block;
-    white-space: pre;
   }
 
   .landing:not(.landing--resolved) .letter--added:not(.letter--measured) {
@@ -165,61 +144,15 @@
     transition-delay: calc(var(--i) * var(--letter-stagger));
   }
 
-  .measure {
-    position: absolute;
-    top: 0;
-    left: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  .measure__word {
-    display: block;
-    font-family: var(--font-stacked);
-    font-size: clamp(3.5rem, 11vw, 5.5rem);
-    font-weight: 200;
-    line-height: 0.9;
-    letter-spacing: -0.07em;
-    white-space: nowrap;
-  }
-
-  .measure__letter {
-    display: inline-block;
-  }
-
-  .studio {
-    font-family: var(--font-studio);
-    font-size: clamp(1.25rem, 3.2vw, 2.8125rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.05em;
-  }
-
   .landing--revealed .nmmd {
-    opacity: 1;
-    transform: none;
     transition-delay: 0.12s;
   }
 
   .landing--revealed .studio {
-    opacity: 1;
-    transform: none;
     transition-delay: 0.25s;
   }
 
-  .landing--out {
-    opacity: 0;
-    pointer-events: none;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .nmmd,
-    .studio {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-
     .landing:not(.landing--resolved) .letter--added.letter--measured {
       opacity: 1;
       width: var(--track);

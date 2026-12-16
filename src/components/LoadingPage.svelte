@@ -75,7 +75,9 @@
 </script>
 
 <div
-  class="loader"
+  class="loader fixed inset-0 z-15 grid place-items-center overflow-hidden {dismissed
+    ? 'opacity-0 pointer-events-none'
+    : 'opacity-100'}"
   class:loader--out={dismissed}
   style="--fade: {FADE}s"
   role="img"
@@ -84,7 +86,10 @@
 >
   {#each CLONES as clone, i (i)}
     <span
-      class="clone"
+      class="clone [grid-area:1/1] font-display text-[clamp(2.5rem,13vw,5.625rem)] font-normal leading-none tracking-[-0.02em] text-neutral-100 whitespace-nowrap {clone.dir ===
+        'up' || clone.dir === 'down'
+        ? 'opacity-0 will-change-[transform,opacity] motion-reduce:hidden'
+        : ''}"
       class:clone--center={clone.dir === 'center'}
       class:clone--up={clone.dir === 'up'}
       class:clone--down={clone.dir === 'down'}
@@ -98,51 +103,18 @@
       "
       aria-hidden="true"
     >{#if clone.dir === 'center'}{#each LETTERS as letter, n (n)}<span
-          class="letter-mask"
+          class="letter-mask inline-block overflow-hidden align-bottom [padding:0.16em_0.08em_0.1em] [margin:-0.16em_-0.08em_-0.1em]"
           style="--letter-delay: {n * LETTER_STAGGER}s"
-        ><span class="letter">{letter}</span></span>{/each}{:else}{TEXT}{/if}</span>
+        ><span class="letter inline-block motion-reduce:animate-none">{letter}</span></span>{/each}{:else}{TEXT}{/if}</span>
   {/each}
 </div>
 
 <style>
   .loader {
-    position: fixed;
-    inset: 0;
-    z-index: 15;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-
-    opacity: 1;
     transition: opacity var(--fade) var(--ease-out);
   }
 
-  .loader--out {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .clone {
-    grid-area: 1 / 1;
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 13vw, 5.625rem);
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    color: var(--color-neutral-100);
-    white-space: nowrap;
-  }
-
-  .letter-mask {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: bottom;
-    padding: 0.16em 0.08em 0.1em;
-    margin: -0.16em -0.08em -0.1em;
-  }
-
   .letter {
-    display: inline-block;
     animation: letter-in var(--letter-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
     animation-delay: var(--letter-delay);
   }
@@ -160,11 +132,9 @@
 
   .clone--up,
   .clone--down {
-    opacity: 0;
     animation:
       drift var(--duration) cubic-bezier(0.68, -0.6, 0.32, 1.55) var(--delay) var(--cycles) both,
       reveal var(--reveal) ease-out var(--delay) both;
-    will-change: transform, opacity;
   }
 
   @keyframes reveal {
@@ -187,17 +157,6 @@
     85%,
     100% {
       transform: translateY(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .letter {
-      animation: none;
-    }
-
-    .clone--up,
-    .clone--down {
-      display: none;
     }
   }
 </style>

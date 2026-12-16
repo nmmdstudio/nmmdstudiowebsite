@@ -106,14 +106,16 @@
   };
 </script>
 
-<main id="mainapp">
+<main id="mainapp" class="relative w-full h-svh [height:100dvh] overflow-hidden touch-none">
   <ColorWash />
 
   {#if stage === 'loading'}
     <LoadingPage skipped={loaderSkipped} oncomplete={handleLoaderComplete} />
   {/if}
 
-  <div class="page">
+  <div
+    class="page flex flex-col w-full h-full pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]"
+  >
     <Navbar revealed={stage === 'home'} last={step === LAST_STAGE} onlogo={handleReset} />
 
     {#if stage === 'landing' || stage === 'leaving'}
@@ -128,25 +130,3 @@
     <Footer revealed={stage === 'home'} />
   </div>
 </main>
-
-<style>
-  #mainapp {
-    position: relative;
-    width: 100%;
-    height: 100svh;
-    height: 100dvh;
-    overflow: hidden;
-    touch-action: none;
-  }
-
-  .page {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: 100%;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    padding-left: env(safe-area-inset-left, 0px);
-    padding-right: env(safe-area-inset-right, 0px);
-  }
-</style>
