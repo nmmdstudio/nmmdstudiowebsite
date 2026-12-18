@@ -7,7 +7,7 @@
   class:footer--in={revealed}
 >
   <p
-    class="footer__text m-0 text-[0.8125rem] [@media(max-height:500px)]:text-[0.75rem] leading-[1.4] text-white/50 transition-opacity duration-500 ease-[var(--ease-out)] motion-reduce:opacity-100 motion-reduce:transition-none {revealed
+    class="footer__text m-0 text-[0.8125rem] [@media(max-height:500px)]:text-[0.75rem] leading-[1.4] text-white/50 transition-opacity duration-500 ease-[var(--ease-out)] motion-reduce:transition-none {revealed
       ? 'opacity-100'
       : 'opacity-0'}"
   >

@@ -760,12 +760,18 @@
     backdrop-filter: blur(1.125rem);
     -webkit-backdrop-filter: blur(1.125rem);
 
+    opacity: 0;
+    transform: translateY(4.25rem) scale(0.92);
     transition:
       opacity 0.65s ease-out,
       transform 0.9s var(--rise-ease),
       border-radius 0.55s var(--ease-out),
       corner-shape 0.55s var(--ease-out);
     transition-delay: calc(var(--index, 0) * 80ms);
+  }
+
+  .blocks:not(.blocks--in) {
+    pointer-events: none;
   }
 
   .blocks:not(.blocks--entered) .block {
@@ -879,6 +885,7 @@
    * with the rest of the transition system.
    */
   .block--small {
+    transform: translateY(5rem) scale(0.88);
     transition:
       opacity 0.65s ease-out,
       transform 0.9s var(--rise-ease),
@@ -1036,7 +1043,10 @@
       transition-delay: 0ms;
     }
 
-    .block,
+    .block {
+      transform: none;
+    }
+
     .blocks--in .block {
       opacity: 1;
       transform: none;

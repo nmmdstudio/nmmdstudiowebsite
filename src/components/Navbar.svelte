@@ -61,9 +61,9 @@
       back to 0 so glyphs never collide or get clipped.
     -->
     <a
-      class="nav__logo group/nav font-stacked text-[clamp(2.125rem,5.2dvh,3.125rem)] [@media(max-height:500px)]:text-[1.75rem] font-extralight leading-none tracking-[-0.05em] text-neutral-100 no-underline whitespace-nowrap py-1 px-2 [transition:opacity_0.5s_var(--ease-out),transform_0.55s_var(--ease-out)] focus-visible:[outline:0.125rem_solid_var(--color-neutral-100)] focus-visible:[outline-offset:0.25rem] focus-visible:rounded active:[transform:scale(0.95,0.92)] active:duration-[110ms] motion-reduce:opacity-100 motion-reduce:[transform:none] motion-reduce:transition-none {revealed
+      class="nav__logo group/nav font-stacked text-[clamp(2.125rem,5.2dvh,3.125rem)] [@media(max-height:500px)]:text-[1.75rem] font-extralight leading-none tracking-[-0.05em] text-neutral-100 no-underline whitespace-nowrap py-1 px-2 [transition:opacity_0.5s_var(--ease-out),transform_0.55s_var(--ease-out)] focus-visible:[outline:0.125rem_solid_var(--color-neutral-100)] focus-visible:[outline-offset:0.25rem] focus-visible:rounded active:[transform:scale(0.95,0.92)] active:duration-[110ms] motion-reduce:[transform:none] motion-reduce:transition-none {revealed
         ? 'opacity-100 [transform:none]'
-        : 'opacity-0 [transform:translateY(-0.75rem)]'}"
+        : 'opacity-0 pointer-events-none [transform:translateY(-0.75rem)]'}"
       href="#top"
       aria-label="NMMD home"
       tabindex={revealed ? 0 : -1}
