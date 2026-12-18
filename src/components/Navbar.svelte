@@ -8,9 +8,9 @@
     onlogo,
   }: { revealed?: boolean; last?: boolean; onlogo?: () => void } = $props();
 
-  const LETTER_DURATION = 0.62;
-  const LETTER_STAGGER = 0.055;
-  const LETTER_EASE = springEase('cubic-bezier(0.18, 2.05, 0.32, 1)', 0.28);
+  const LETTER_DURATION = 0.6;
+  const LETTER_STAGGER = 0.06;
+  const LETTER_EASE = springEase('cubic-bezier(0.22, 1.75, 0.36, 1)', 0.34);
 
   let track = $state<Record<number, number>>({});
   let measureHost: HTMLElement | undefined = $state();
@@ -61,7 +61,7 @@
       back to 0 so glyphs never collide or get clipped.
     -->
     <a
-      class="nav__logo group/nav font-stacked text-[clamp(2.125rem,5.2dvh,3.125rem)] [@media(max-height:500px)]:text-[1.75rem] font-extralight leading-none tracking-[-0.05em] text-neutral-100 no-underline whitespace-nowrap py-1 px-2 [transition:opacity_0.5s_var(--ease-out),transform_0.55s_var(--ease-out)] focus-visible:[outline:0.125rem_solid_var(--color-neutral-100)] focus-visible:[outline-offset:0.25rem] focus-visible:rounded active:[transform:scale(0.95,0.92)] active:duration-[110ms] motion-reduce:[transform:none] motion-reduce:transition-none {revealed
+      class="nav__logo font-stacked text-[clamp(2.125rem,5.2dvh,3.125rem)] [@media(max-height:500px)]:text-[1.75rem] font-extralight leading-none tracking-[-0.05em] text-neutral-100 no-underline whitespace-nowrap py-1 px-2 [transition:opacity_0.5s_var(--ease-out),transform_0.55s_var(--ease-out)] focus-visible:[outline:0.125rem_solid_var(--color-neutral-100)] focus-visible:[outline-offset:0.25rem] focus-visible:rounded active:[transform:scale(0.95,0.92)] active:duration-[110ms] motion-reduce:[transform:none] motion-reduce:transition-none {revealed
         ? 'opacity-100 [transform:none]'
         : 'opacity-0 pointer-events-none [transform:translateY(-0.75rem)]'}"
       href="#top"
@@ -78,9 +78,7 @@
         onlogo?.();
       }}
     >{#each LETTERS as letter, i (i)}<span
-          class="letter inline-block whitespace-pre {letter.added
-            ? 'w-0 opacity-0 invisible [transition:opacity_0.18s_ease-out,width_0.42s_var(--ease-out),visibility_0.42s_ease-out] [transition-delay:calc((var(--count)_-_1_-_var(--i))_*_0.035s)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:w-[var(--track)] [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:visible [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:[transition:opacity_0.28s_ease-out,width_var(--letter-duration)_var(--letter-ease),visibility_0s_linear] [@media(hover:hover)_and_(pointer:fine)]:group-hover/nav:[transition-delay:calc(var(--i)_*_var(--letter-stagger))] group-focus-visible/nav:w-[var(--track)] group-focus-visible/nav:opacity-100 group-focus-visible/nav:visible group-focus-visible/nav:[transition:opacity_0.28s_ease-out,width_var(--letter-duration)_var(--letter-ease),visibility_0s_linear] group-focus-visible/nav:[transition-delay:calc(var(--i)_*_var(--letter-stagger))]'
-            : ''}"
+          class="letter inline-block whitespace-pre"
           class:letter--added={letter.added}
           style="--i: {i}; --track: {track[i] ?? 0}px"
           aria-hidden="true"
@@ -100,3 +98,46 @@
     </span>
   </nav>
 </header>
+
+<style>
+  .nav__logo .letter--added {
+    width: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.22s ease-out,
+      width var(--letter-duration) var(--letter-ease),
+      visibility var(--letter-duration) linear;
+    transition-delay: calc((var(--count) - 1 - var(--i)) * var(--letter-stagger));
+  }
+
+  .nav__logo:focus-visible .letter--added {
+    width: var(--track);
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.32s ease-out,
+      width var(--letter-duration) var(--letter-ease),
+      visibility 0s linear;
+    transition-delay: calc(var(--i) * var(--letter-stagger));
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav__logo:hover .letter--added {
+      width: var(--track);
+      opacity: 1;
+      visibility: visible;
+      transition:
+        opacity 0.32s ease-out,
+        width var(--letter-duration) var(--letter-ease),
+        visibility 0s linear;
+      transition-delay: calc(var(--i) * var(--letter-stagger));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav__logo .letter--added {
+      transition: none;
+    }
+  }
+</style>
